@@ -1,0 +1,14 @@
+# Demonstração online no Render (plano gratuito): https://render.com
+# Servidor sem TLS (o HTTPS fica com o Render) e computadores fictícios simulados pelo
+# mesmo protocolo dos agentes. Os dados são recriados a cada partida.
+services:
+  - type: web
+    name: vigil-demo
+    runtime: python
+    plan: free
+    buildCommand: python --version
+    startCommand: python demo/demo_online.py
+    healthCheckPath: /api/setup-status
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
