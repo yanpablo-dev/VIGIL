@@ -1,5 +1,9 @@
 # VIGIL — Monitoramento distribuído de infraestrutura
 
+[![Demo online](https://img.shields.io/badge/demo-online-46E3B7?logo=render&logoColor=white)](https://vigil-demo.onrender.com)
+
+> 🚀 **Demonstração online:** **https://vigil-demo.onrender.com** — usuário `demo`, senha `demo12345`. Os 8 computadores são simulados pelo mesmo protocolo dos agentes (`demo/demo_online.py`). Os dados são fictícios e voltam ao estado inicial a cada reinício. No plano gratuito do Render, o primeiro acesso depois de um tempo parado pode levar até 1 minuto.
+
 Central única que recebe métricas de vários computadores **Windows e Linux**, inclusive em redes diferentes.
 Cada computador roda o **VIGIL Agent**, que só faz conexões **de saída** (HTTPS) para o servidor — nada é aberto
 nos computadores monitorados, e o agente **não** executa comandos nem oferece acesso remoto à tela.
