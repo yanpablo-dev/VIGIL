@@ -681,7 +681,8 @@ def resolve_group(org_id, gid):
 
 @route("GET", "/api/setup-status", auth="public")
 def h_setup_status(h, m, user, body):
-    return {"needs_setup": db.one("SELECT COUNT(*) n FROM users")["n"] == 0, "version": VERSION}
+    return {"needs_setup": db.one("SELECT COUNT(*) n FROM users")["n"] == 0, "version": VERSION,
+            "demo": os.environ.get("VIGIL_DEMO_ONLINE") == "1"}
 
 
 @route("POST", "/api/setup", auth="public")

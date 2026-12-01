@@ -87,8 +87,10 @@ function osShort(d) {
 
 /* ------------------------------------------------------------------ login / setup */
 async function boot() {
+  let st = {};
   try {
-    const st = await api("GET", "/api/setup-status");
+    st = await api("GET", "/api/setup-status");
+    S.demo = !!st.demo;
     if (st.needs_setup) return renderSetup();
     S.me = await api("GET", "/api/me");
     S.csrf = S.me.csrf;
@@ -96,12 +98,12 @@ async function boot() {
     renderShell();
     window.addEventListener("hashchange", route);
     route();
-  } catch (e) { if (!S.me) renderLogin(); }
+  } catch (e) { if (!S.me) { S.demo = !!st.demo; renderLogin(); } }
 }
 async function loadCommon() {
   [S.groups, S.info] = await Promise.all([api("GET", "/api/groups"), api("GET", "/api/server-info")]);
 }
-function renderLogin() {
+function renderLogin(demo = S.demo) {
   clearInterval(S.timer);
   $("#app").innerHTML = `<div class="login"><form class="card" id="login-form">
     <div class="brand">${LOGO}<div><b>VIGIL</b><small>Monitoramento de infraestrutura</small></div></div>
@@ -109,7 +111,13 @@ function renderLogin() {
     <label class="f"><span>Usuário</span><input name="username" autocomplete="username" required autofocus></label>
     <label class="f"><span>Senha</span><input name="password" type="password" autocomplete="current-password" required></label>
     <div class="err" id="login-err"></div>
-    <button class="btn pri" style="width:100%">Entrar</button></form></div>`;
+    <button class="btn pri" style="width:100%">Entrar</button>
+    ${demo ? `<p class="muted" style="margin-top:14px;font-size:13px">Demonstração com computadores fictícios: usuário <b>demo</b>, senha <b>demo12345</b>.
+      <a href="#" id="login-demo">Entrar com a conta de demonstração</a></p>` : ""}</form></div>`;
+  if (demo) $("#login-demo").addEventListener("click", ev => {
+    ev.preventDefault();
+    const f = $("#login-form"); f.username.value = "demo"; f.password.value = "demo12345"; f.requestSubmit();
+  });
   $("#login-form").addEventListener("submit", async ev => {
     ev.preventDefault();
     const fd = Object.fromEntries(new FormData(ev.target));
