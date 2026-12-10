@@ -422,10 +422,15 @@ def vstr(v, n):
     return str(v).replace("\x00", "")[:n]
 
 
+def vlist(v, n):
+    """Só aceita lista de verdade: objeto, texto ou número no lugar dela viram lista vazia."""
+    return v[:n] if isinstance(v, list) else []
+
+
 def clean_info(d):
     d = d if isinstance(d, dict) else {}
     os_ = d.get("os") if isinstance(d.get("os"), dict) else {}
-    ips = [vstr(i, 45) for i in (d.get("ips") or [])[:16] if isinstance(i, str)]
+    ips = [vstr(i, 45) for i in vlist(d.get("ips"), 16) if isinstance(i, str)]
     return {
         "agent_version": vstr(d.get("agent_version"), 20),
         "hostname": vstr(d.get("hostname"), 128),
@@ -453,38 +458,38 @@ def clean_sample(s, t_now):
     out = {
         "ts": ts,
         "cpu": vnum(s.get("cpu"), 0, 100),
-        "cpu_per_core": [vnum(x, 0, 100) for x in (s.get("cpu_per_core") or [])[:256]],
+        "cpu_per_core": [vnum(x, 0, 100) for x in vlist(s.get("cpu_per_core"), 256)],
         "ram": vnum(s.get("ram"), 0, 100),
         "ram_used": vnum(s.get("ram_used"), 0, 1e15),
         "ram_total": vnum(s.get("ram_total"), 0, 1e15),
         "swap": vnum(s.get("swap"), 0, 100),
         "disk": vnum(s.get("disk"), 0, 100),
         "uptime": vnum(s.get("uptime"), 0, 1e10),
-        "load": [vnum(x, 0, 1e5) for x in (s.get("load") or [])[:3]],
+        "load": [vnum(x, 0, 1e5) for x in vlist(s.get("load"), 3)],
         "temp": vnum(s.get("temp"), -50, 200),
         "net": {"rx_bps": vnum(net.get("rx_bps"), 0, 1e12), "tx_bps": vnum(net.get("tx_bps"), 0, 1e12),
                 "rx_total": vnum(net.get("rx_total"), 0, 1e18), "tx_total": vnum(net.get("tx_total"), 0, 1e18)},
         "disks": [], "temps": [], "processes": [], "interfaces": [],
         "proc_count": vnum(s.get("proc_count"), 0, 1e7),
     }
-    for d in (s.get("disks") or [])[:32]:
+    for d in vlist(s.get("disks"), 32):
         if isinstance(d, dict):
             out["disks"].append({"mount": vstr(d.get("mount"), 120), "fs": vstr(d.get("fs"), 20),
                                  "total": vnum(d.get("total"), 0, 1e18), "used": vnum(d.get("used"), 0, 1e18),
                                  "pct": vnum(d.get("pct"), 0, 100)})
-    for t in (s.get("temps") or [])[:32]:
+    for t in vlist(s.get("temps"), 32):
         if isinstance(t, dict):
             out["temps"].append({"label": vstr(t.get("label"), 60), "c": vnum(t.get("c"), -50, 200)})
-    for p in (s.get("processes") or [])[:50]:
+    for p in vlist(s.get("processes"), 50):
         if isinstance(p, dict):
             out["processes"].append({"pid": vnum(p.get("pid"), 0, 1e10), "name": vstr(p.get("name"), 80),
                                      "cpu": vnum(p.get("cpu"), 0, 100), "mem": vnum(p.get("mem"), 0, 100),
                                      "mem_mb": vnum(p.get("mem_mb"), 0, 1e9)})
-    for i in (s.get("interfaces") or [])[:16]:
+    for i in vlist(s.get("interfaces"), 16):
         if isinstance(i, dict):
             out["interfaces"].append({"name": vstr(i.get("name"), 60), "rx_bps": vnum(i.get("rx_bps"), 0, 1e12),
                                       "tx_bps": vnum(i.get("tx_bps"), 0, 1e12),
-                                      "ips": [vstr(x, 45) for x in (i.get("ips") or [])[:6]]})
+                                      "ips": [vstr(x, 45) for x in vlist(i.get("ips"), 6)]})
     return out
 
 

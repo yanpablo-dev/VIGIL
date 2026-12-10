@@ -48,6 +48,15 @@ class Validacao(unittest.TestCase):
         self.assertEqual(s["ram"], 40.0)
         self.assertEqual(len(s["disks"]), 32)
 
+    def test_listas_em_formato_errado_viram_lista_vazia(self):
+        # agente com defeito (ou malicioso) mandando objeto/numero/texto onde deveria vir lista
+        t = int(time.time())
+        s = vs.clean_sample({"ts": t, "cpu": 5, "disks": {"/": 90}, "load": 3, "cpu_per_core": {"a": 1},
+                             "temps": "quente", "processes": {}, "interfaces": [{"name": "eth0", "ips": {}}]}, t)
+        self.assertEqual((s["cpu"], s["disks"], s["load"], s["cpu_per_core"], s["temps"]), (5, [], [], [], []))
+        self.assertEqual(s["interfaces"][0]["ips"], [])
+        self.assertEqual(vs.clean_info({"hostname": "pc", "ips": {"x": 1}})["ips"], [])
+
     def test_os_family(self):
         self.assertEqual(vs.os_family("Windows 11 Pro"), "windows")
         self.assertEqual(vs.os_family("Ubuntu 24.04 LTS"), "linux")
