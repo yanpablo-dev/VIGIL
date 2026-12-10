@@ -203,6 +203,22 @@ class FluxoPelaApi(unittest.TestCase):
         st, alertas, _ = self.req("GET", "/api/alerts")
         self.assertFalse([a for a in alertas if a["kind"] == "disk"])  # alerta fecha quando o disco normaliza
 
+        # dispositivo revogado: o mesmo token deixa de funcionar na hora
+        st, _, _ = self.req("POST", "/api/devices/" + dev_id + "/revoke")
+        self.assertEqual(st, 200)
+        st, _, _ = self.req("POST", "/agent/v1/report", {"samples": []}, token=token)
+        self.assertEqual(st, 401)
+        st, dev, _ = self.req("GET", "/api/devices/" + dev_id)
+        self.assertEqual(dev["status"], "revoked")
+
+    def test_arquivos_do_painel_nao_saem_da_pasta_web(self):
+        c = http.client.HTTPConnection("127.0.0.1", self.porta, timeout=10)
+        c.request("GET", "/../vigil_server.py")
+        corpo = c.getresponse().read()
+        c.close()
+        self.assertNotIn(b"def main", corpo)  # devolve o painel, nunca o codigo do servidor
+        self.assertIn(b"<html", corpo.lower())
+
 
 if __name__ == "__main__":
     unittest.main()
