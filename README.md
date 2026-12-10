@@ -1,6 +1,8 @@
 # VIGIL — Monitoramento distribuído de infraestrutura
 
+[![Testes](https://github.com/yanpablo-dev/VIGIL/actions/workflows/testes.yml/badge.svg)](https://github.com/yanpablo-dev/VIGIL/actions/workflows/testes.yml)
 [![Demo online](https://img.shields.io/badge/demo-online-46E3B7?logo=render&logoColor=white)](https://vigil-demo.onrender.com)
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
 
 > 🚀 **Demonstração online:** **https://vigil-demo.onrender.com** — usuário `demo`, senha `demo12345`. Os 8 computadores são simulados pelo mesmo protocolo dos agentes (`demo/demo_online.py`). Os dados são fictícios e voltam ao estado inicial a cada reinício. No plano gratuito do Render, o primeiro acesso depois de um tempo parado pode levar até 1 minuto.
 
@@ -42,6 +44,7 @@ nos computadores monitorados, e o agente **não** executa comandos nem oferece a
 | `agent/windows/` | `install.ps1`, `uninstall.ps1`, `vigil_service.py` (serviço), `build_exe.ps1` |
 | `agent/linux/` | `install.sh`, `uninstall.sh`, unidade systemd de referência |
 | `iniciar_vigil.bat` | Inicia o servidor neste computador |
+| `tests/` | Testes automatizados (validação, segurança e fluxo completo de um agente pela API) |
 
 ## 1. Instalar o servidor central
 
@@ -153,6 +156,17 @@ Para milhares de agentes, troque o SQLite por PostgreSQL mantendo a mesma API.
 | POST | `/agent/v1/report` | Heartbeat + lote de amostras (até 120; o agente acumula ~2 h durante quedas) |
 
 Cabeçalho `Authorization: Bearer vgl_…`. Resposta: `{interval, new_token?}` — nunca comandos.
+
+## Testes
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+10 testes com a biblioteca padrão do Python: validação dos dados recebidos, senhas PBKDF2, formato do token,
+rate limiting, bloqueio de IP após falhas e o fluxo completo pela API — configuração inicial, login, proteção CSRF,
+cadastro do computador, token inválido recusado, envio de métricas, abertura e fechamento automático de alerta.
+Rodam no GitHub Actions em Ubuntu e Windows, com Python 3.10 e 3.12.
 
 ## Créditos
 
