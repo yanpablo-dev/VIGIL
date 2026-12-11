@@ -163,9 +163,9 @@ Cabeçalho `Authorization: Bearer vgl_…`. Resposta: `{interval, new_token?}` �
 python -m unittest discover -s tests -v
 ```
 
-10 testes com a biblioteca padrão do Python: validação dos dados recebidos, senhas PBKDF2, formato do token,
-rate limiting, bloqueio de IP após falhas e o fluxo completo pela API — configuração inicial, login, proteção CSRF,
-cadastro do computador, token inválido recusado, envio de métricas, abertura e fechamento automático de alerta.
+12 testes com a biblioteca padrão do Python: validação dos dados recebidos (inclusive listas em formato errado), senhas PBKDF2,
+formato do token, rate limiting, bloqueio de IP após falhas, arquivos do painel que não saem da pasta web e o fluxo completo pela API — configuração inicial, login, proteção CSRF,
+cadastro do computador, token inválido recusado, envio de métricas, abertura e fechamento automático de alerta e revogação do dispositivo.
 Rodam no GitHub Actions em Ubuntu e Windows, com Python 3.10 e 3.12.
 
 ## Créditos
